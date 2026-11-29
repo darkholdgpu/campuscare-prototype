@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CampusCare · Integrated prototype</title>
+<style>
+@font-face{font-family:'Manrope';src:url('fonts/Manrope.ttf') format('truetype');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif.ttf') format('truetype');font-weight:400;font-display:swap}
+
+/* ---------- Tokens: Paper (default) and After hours ---------- */
+:root{
+  --canvas:#F5F2EC;--surface:#FFFEFA;--ink:#24383E;--muted:#526269;--primary:#243F46;--on-primary:#FFFEFA;
+  --sage:#E5ECE7;--border:#7D8A86;--line:#D8DDD6;--urgent:#963F36;--blush:#F5E3DB;--peach:#D7AC8C;
+  --disabled:#E0E3DE;--clay:#B16F55;--blue:#DDE7EC;
+  --sos-bg:#A23B2F;--sos-ink:#FFFFFF;
+  --desk:#E8E6E0;--desk-head:#F5F2EC;--desk-line:#CFD3CB;
+  --scale:1;
+}
+.phone.night{
+  --canvas:#182528;--surface:#223236;--ink:#F1EEE6;--muted:#B5C1BC;--primary:#D2E4DC;--on-primary:#182528;
+  --sage:#2C4142;--border:#8B9E98;--line:#3C5051;--urgent:#F0B1A2;--blush:#4C3433;--peach:#C9A184;
+  --disabled:#3B4C4D;--clay:#D59D82;--blue:#30464D;--sos-bg:#E58A79;--sos-ink:#1B1413;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);font-family:'Manrope',system-ui,sans-serif;color:var(--ink)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+svg{display:block;flex:none}
+
+/* ---------- Review desk (outside the phone) ---------- */
+.desk-head{display:flex;align-items:center;gap:20px;padding:18px 28px;background:var(--desk-head);border-bottom:1px solid var(--desk-line)}
+.desk-head strong{font-size:20px;font-weight:600;letter-spacing:-.6px}
+.desk-head p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.desk-tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.desk-tools label{display:flex;gap:6px;align-items:center;font-size:11px}
+.desk-tools select,.desk-tools button{min-height:36px;padding:6px 10px;border:1px solid #b2bfb3;border-radius:8px;background:#fff;color:var(--ink);font-size:12px}
+.desk{display:flex;justify-content:center;align-items:flex-start;gap:32px;padding:28px}
+.notes{width:290px;font-size:14px;line-height:1.6;padding-top:8px}
+.notes h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 12px}
+.notes p{margin:0 0 14px}
+.notes small{font-size:12px;color:var(--muted)}
+.notes ol{margin:0 0 16px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.notes li button{width:100%;text-align:left;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #b2bfb3;border-radius:10px;background:#f7f8f3;color:var(--primary);font-size:13px;line-height:1.45}
+.notes li b{font-family:'Instrument Serif',serif;font-weight:400;font-size:20px;line-height:1;min-width:18px}
+.notes li span small{display:block;color:var(--muted);font-size:12px}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.pill-row button{border:1px solid #b2bfb3;border-radius:8px;background:#f7f8f3;padding:8px 12px;color:var(--primary);min-height:40px;font-size:13px}
+.pill-row button[aria-pressed=true]{background:var(--primary);color:#fff;border-color:var(--primary)}
+.overview{display:grid;grid-template-columns:repeat(5,max-content);gap:44px;padding:32px;width:max-content}
+.overview figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.overview figcaption{font-size:12px;color:var(--muted)}
+.overview .phone{box-shadow:none}
+.hidden{display:none!important}
+
+/* ---------- Phone frame ---------- */
+.phone{position:relative;width:390px;height:844px;flex:none;display:flex;flex-direction:column;overflow:hidden;border-radius:30px;background:var(--canvas);color:var(--ink);border:1px solid var(--line);box-shadow:0 20px 65px #24383e10}
+.phone.night{border-color:#405655;box-shadow:0 24px 70px #10202424}
+.statusbar{height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 24px 4px;font-size:12px;font-weight:600}
+.statusbar .sig{display:flex;gap:4px;align-items:center}
+.statusbar .sig i{display:block;width:3px;border-radius:1px;background:currentColor}
+.statusbar .bat{width:18px;height:9px;border:1.5px solid currentColor;border-radius:3px;padding:1px;margin-left:4px}
+.statusbar .bat:after{content:'';display:block;height:100%;width:70%;background:currentColor;border-radius:1px}
+.topbar{min-height:60px;flex:none;display:flex;align-items:center;gap:8px;padding:4px 20px 4px 24px}
+.topbar .title{flex:1;min-width:0;font-size:calc(14px * var(--scale));font-weight:600;line-height:1.35}
+.ibtn{min-width:48px;min-height:48px;border:0;background:none;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--primary);flex:none}
+.ibtn.edge{margin-left:-14px}
+.wordmark{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:48px;justify-content:center;color:var(--ink)}
+.wordmark b{font-size:18px;font-weight:700;letter-spacing:-.8px}
+.wordmark span{font-size:12px;font-weight:600;color:var(--primary)}
+.sos-btn{flex:none;min-height:44px;min-width:68px;padding:10px 14px;border:0;border-radius:100px;background:var(--sos-bg);color:var(--sos-ink);font-size:calc(14px * var(--scale));font-weight:700;letter-spacing:.4px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 0 #00000014}
+.viewport{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.viewport:focus{outline:none}
+.pad{padding:20px 24px 28px;display:flex;flex-direction:column;gap:24px}
+.dock{flex:none;display:flex;flex-direction:column;gap:4px;padding:12px 24px 4px;border-top:1px solid var(--line);background:var(--canvas)}
+.grabber{height:28px;flex:none;display:flex;align-items:center;justify-content:center}
+.grabber:after{content:'';width:112px;height:4px;border-radius:4px;background:var(--ink)}
+
+/* ---------- Type ---------- */
+.t{margin:0;white-space:pre-line;overflow-wrap:break-word}
+.t-display{font-family:'Instrument Serif',serif;font-size:calc(46px * var(--scale));line-height:1.04;letter-spacing:-.8px;font-weight:400}
+.t-title{font-family:'Instrument Serif',serif;font-size:calc(36px * var(--scale));line-height:1.12;letter-spacing:-.4px;font-weight:400}
+.t-section{font-size:calc(20px * var(--scale));line-height:1.4;font-weight:600}
+.t-body{font-size:calc(16px * var(--scale));line-height:1.5}
+.t-label{font-size:calc(14px * var(--scale));line-height:1.45;font-weight:600}
+.t-meta{font-size:calc(13px * var(--scale));line-height:1.45;font-weight:500}
+.muted{color:var(--muted)}
+.urgent-ink{color:var(--urgent)}
+.col{display:flex;flex-direction:column;min-width:0}
+.row{display:flex;align-items:center;min-width:0}
+.row>.grow{flex:1;min-width:0}
+.g4{gap:4px}.g6{gap:6px}.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}.g14{gap:14px}.g16{gap:16px}
+.wrap{flex-wrap:wrap}
+.rule{height:1px;background:var(--line);width:100%;flex:none}
+
+/* ---------- Controls ---------- */
+.btn{width:100%;min-height:52px;padding:14px 16px;border:0;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:calc(15px * var(--scale));line-height:1.45;font-weight:600;background:var(--primary);color:var(--on-primary);text-align:center}
+.btn.ghost{background:transparent;color:var(--primary);border:1px solid var(--border)}
+.btn.plain{background:transparent;color:var(--primary);font-size:calc(13px * var(--scale));min-height:44px;padding:10px 4px}
+.btn.danger{background:var(--urgent);color:var(--on-primary)}
+.btn:disabled{background:var(--disabled);color:var(--muted);border-color:transparent}
+.btn:active:not(:disabled){filter:brightness(.9)}
+.chip{flex:1 1 0;min-width:calc(56px * var(--scale));min-height:52px;padding:10px 8px;border:1px solid var(--border);border-radius:12px;background:transparent;color:var(--ink);font-size:calc(14px * var(--scale));line-height:1.35;font-weight:500;display:flex;align-items:center;justify-content:center;gap:4px;text-align:center}
+.chip.on{background:var(--sage);border:1.5px solid var(--primary);font-weight:700}
+.chip.on:before{content:'✓';font-size:12px;font-weight:700}
+.chip:disabled{border-style:dashed;color:var(--muted);text-decoration:line-through}
+.chip.fit{flex:0 1 auto;padding:10px 14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-flex;width:fit-content;max-width:100%;padding:5px 9px;border-radius:100px;font-size:calc(12px * var(--scale));line-height:1.5;font-weight:700;letter-spacing:.2px;background:var(--sage);color:var(--primary)}
+.tag.blue{background:var(--blue)}
+.tag.urgent{background:var(--blush);color:var(--urgent)}
+.card{background:var(--surface);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.card.sage{background:var(--sage)}
+.card.blush{background:var(--blush)}
+.card.outline{border:1px solid var(--line)}
+button.card{width:100%;border:1px solid var(--line);text-align:left;color:var(--ink)}
+.link{width:100%;min-height:64px;padding:4px 0;border:0;background:none;display:flex;align-items:center;gap:12px;text-align:left;color:var(--ink)}
+.link .ico{width:24px;display:flex;justify-content:center;color:var(--primary)}
+.link .grow{flex:1;min-width:0}
+.link b{display:block;font-size:calc(15px * var(--scale));line-height:1.45;font-weight:600}
+.link span.d{display:block;font-size:calc(14px * var(--scale));line-height:1.45;color:var(--muted)}
+.link.urgent .ico,.link.urgent b{color:var(--urgent)}
+.tick{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 0;border:0;background:none;text-align:left;font-size:calc(14px * var(--scale));line-height:1.45;color:var(--ink)}
+.tick .box{width:24px;height:24px;flex:none;border:1.5px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--on-primary)}
+.tick[aria-checked=true] .box{background:var(--primary);border-color:var(--primary)}
+.tick:disabled{color:var(--muted)}
+.switch{width:100%;min-height:64px;display:flex;gap:12px;align-items:flex-start;padding:0;border:0;background:none;text-align:left;color:var(--ink)}
+.switch .grow{flex:1;min-width:0}
+.switch .track{width:48px;height:30px;flex:none;margin-top:6px;border-radius:100px;border:1px solid var(--border);background:var(--disabled);padding:3px;display:flex;align-items:center}
+.switch .track:after{content:'';width:22px;height:22px;border-radius:50%;background:var(--muted)}
+.switch[aria-checked=true] .track{background:var(--primary);border-color:var(--primary);justify-content:flex-end}
+.switch[aria-checked=true] .track:after{background:var(--canvas)}
+.textarea{width:100%;min-height:140px;padding:14px;border:1px solid var(--border);border-radius:12px;background:transparent;font-size:calc(15px * var(--scale));line-height:1.5;resize:vertical}
+.error{display:flex;gap:8px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--blush);color:var(--urgent);font-size:calc(14px * var(--scale));line-height:1.45;font-weight:600}
+
+/* ---------- Composites ---------- */
+.hello{display:flex;align-items:flex-start;gap:16px}
+.hello>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.steps{display:flex;flex-direction:column;gap:10px}
+.steps .lbl{display:flex;justify-content:space-between;gap:12px;font-size:calc(13px * var(--scale));color:var(--muted)}
+.steps .bar{display:flex;gap:6px;height:2px}
+.steps .bar i{flex:1;background:var(--line)}
+.steps .bar i.on{background:var(--primary)}
+.hero{display:flex;flex-direction:column;align-items:center;gap:8px}
+.hero .word{font-family:'Instrument Serif',serif;font-size:calc(30px * var(--scale));line-height:1.1;min-height:34px}
+.list{display:flex;flex-direction:column}
+.list .it{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list .it:first-child{padding-top:0}
+.list .k{font-size:calc(13px * var(--scale));color:var(--muted);line-height:1.45}
+.list .v{font-size:calc(15px * var(--scale));font-weight:500;line-height:1.45}
+.badge{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--sage);color:var(--primary);flex:none}
+.badge.urgent{background:var(--blush);color:var(--urgent)}
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:var(--blue);color:var(--ink);font-family:'Instrument Serif',serif;font-size:28px}
+.portrait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:170px;padding:24px 16px;background:var(--sage);border-radius:80px 80px 16px 16px;text-align:center}
+.portrait .avatar{width:72px;height:72px;background:var(--surface);font-size:40px}
+.next{display:flex;align-items:center;gap:6px;font-size:calc(13px * var(--scale));color:var(--primary)}
+.next:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--primary);flex:none}
+.days{display:flex;justify-content:space-between;gap:6px}
+.days .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:calc(11px * var(--scale));color:var(--muted)}
+.days .m{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.days .m.done{background:var(--sage);border-color:var(--sage);color:var(--primary)}
+.days .m.today{border:1.5px solid var(--primary)}
+.days .n{font-size:calc(12px * var(--scale));font-weight:600;color:var(--ink)}
+/* The 1px gap shows the container colour, so the divider is vertical side by side and horizontal once wrapped. */
+.split{display:flex;flex-wrap:wrap;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.split>div{flex:1 1 140px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.split .sees{background:var(--sage)}
+.split .keeps{background:var(--surface)}
+.search{width:100%;min-height:52px;padding:14px;border:1px solid var(--border);border-radius:12px;background:transparent;font-size:calc(14px * var(--scale));line-height:1.45}
+.search::placeholder{color:var(--muted)}
+.split h4{margin:0;font-size:calc(13px * var(--scale));line-height:1.4;font-weight:700;display:flex;gap:6px;align-items:center}
+.split ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:calc(13px * var(--scale));line-height:1.4}
+.split li{display:flex;gap:6px}
+.split li:before{content:'·';font-weight:700}
+.track-steps{display:flex;flex-direction:column;gap:14px}
+.track-steps .s{display:flex;gap:12px;align-items:flex-start;font-size:calc(14px * var(--scale));line-height:1.5;color:var(--muted)}
+.track-steps .dot{width:22px;height:22px;flex:none;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--primary)}
+.track-steps .dot.on{background:var(--sage);border-color:var(--sage)}
+.track-steps strong{display:block;color:var(--ink);font-weight:600}
+.req{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:16px;padding:18px;background:var(--surface);display:flex;flex-direction:column;gap:12px}
+.req.is-urgent{border-left-color:var(--urgent)}
+.req .open{border:0;background:none;padding:0;text-align:left;color:var(--primary);font-size:calc(13px * var(--scale));font-weight:600;min-height:32px}
+.quick{display:flex;gap:8px}
+.quick .btn{min-height:44px;padding:10px;font-size:calc(14px * var(--scale))}
+.tiles{display:flex;gap:12px}
+.tiles>div{flex:1;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.tiles>div:first-child{background:var(--sage)}
+.tiles .big{font-family:'Instrument Serif',serif;font-size:calc(36px * var(--scale));line-height:1}
+.route{width:100%;display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:84px}
+.route.first{background:var(--blush);border-color:transparent}
+.route .ri{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--blush);color:var(--urgent)}
+.route.first .ri{background:var(--surface)}
+.route .grow{flex:1;min-width:0}
+.route b{display:block;font-size:calc(16px * var(--scale));line-height:1.4}
+.route span.d{display:block;font-size:calc(13px * var(--scale));line-height:1.45;color:var(--muted)}
+.route .when{font-size:calc(12px * var(--scale));font-weight:700;color:var(--urgent)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bars .b{display:flex;align-items:center;gap:12px;font-size:calc(13px * var(--scale));color:var(--muted)}
+.bars .b>span:first-child{width:52px;flex:none}
+.bars .b .lane{flex:1;height:10px;border-radius:10px;background:var(--line);overflow:hidden}
+.bars .b .lane i{display:block;height:100%;border-radius:10px}
+.bars .b>span:last-child{width:68px;flex:none;text-align:right}
+
+/* ---------- Sheet ---------- */
+.scrim{position:absolute;inset:0;background:#0d1a1d66;display:flex;align-items:flex-end;z-index:5}
+.sheet{width:100%;background:var(--canvas);border-radius:24px 24px 0 0;padding:12px 24px 24px;display:flex;flex-direction:column;gap:16px;max-height:85%;overflow:auto}
+.sheet:before{content:'';width:40px;height:4px;border-radius:4px;background:var(--line);align-self:center}
+.toast{position:absolute;left:24px;right:24px;bottom:96px;z-index:6;padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--canvas);font-size:13px;line-height:1.45}
+
+@media(max-width:820px){
+  .desk-head{display:block;padding:12px 16px}.desk-tools{margin-top:12px}
+  .desk{padding:16px 0;flex-direction:column;align-items:center}
+  .notes{width:auto;max-width:390px;padding:0 16px}
+  .phone{border-radius:24px;max-width:100vw}
+  .overview{grid-template-columns:1fr;padding:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- Participant mode (?test): the app only, for SUS evaluation ---------- */
+body.participant .desk-head,body.participant .notes,body.participant .overview{display:none!important}
+body.participant .desk{min-height:100vh;padding:24px;align-items:center}
+@media(max-width:600px){
+  body.participant{background:var(--canvas)}
+  body.participant .desk{padding:0;min-height:0;display:block}
+  body.participant .phone{width:100%!important;max-width:none;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}
+  body.participant .statusbar,body.participant .grabber{display:none}
+  body.participant .topbar{padding-top:max(4px,env(safe-area-inset-top))}
+  body.participant .dock{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+<header class="desk-head">
+  <div><strong>CampusCare</strong><p>Integrated prototype · Design 1 structure + Design 2 shortcuts · Daniel × Aisha</p></div>
+  <div class="desk-tools">
+    <label>Screen <select id="pick"></select></label>
+    <label>Width <select id="w"><option>390</option><option>320</option><option>430</option></select></label>
+    <label>Text <select id="tscale"><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
+    <label>Display <select id="disp"><option value="paper">Paper</option><option value="night">After hours</option></select></label>
+    <button id="ov">View design overview</button>
+  </div>
+</header>
+
+<main class="desk" id="desk">
+  <div class="phone" id="phone" aria-label="CampusCare mobile prototype"></div>
+  <aside class="notes">
+    <h2>CampusCare, integrated.</h2>
+    <p>Design 1’s home base, with Design 2’s shortcuts and routes where they save Daniel effort. Every change below comes from section 2.3.6.</p>
+    <ol id="changes"></ol>
+    <p><small>Effort from Home: check-in 7 taps (5 if details skipped) · booking 4 taps (+1 reason, +1 share).</small></p>
+    <p><small>Test the shared scenario</small></p>
+    <div class="pill-row"><button data-desk="scenario">Load Daniel’s scenario</button><button data-desk="aisha">Aisha’s workspace</button></div>
+    <p style="margin-top:16px"><small>Recovery examples</small></p>
+    <div class="pill-row" id="recover"></div>
+    <p style="margin-top:16px"><small>Fictional coursework personas and sample availability. No calls, bookings, messages or data transfers occur.</small></p>
+  </aside>
+</main>
+<section class="overview hidden" id="overview"></section>
+
+<script>
+(() => {
+'use strict';
+
+/* ============================================================
+   Vocabulary
+   ============================================================ */
+const MOOD = ['Very low', 'Low', 'Okay', 'Good', 'Very good'];
+const ENERGY = ['Low', 'Steady', 'High'];
+const STRESS = ['Low', 'Medium', 'High'];
+const SLEEP = ['Not enough', 'Some', 'Enough'];
+const REASONS = ['Academic pressure', 'Stress or anxiety', 'Sleep', 'Relationships', 'Something else', 'Prefer not to say'];
+const SLOTS = [
+  { id: 'thu-1030', who: 'aisha', day: 'Thu 12 Nov', long: 'Thursday, 12 November', at: '10:30', span: '10:30 – 11:20', today: true },
+  { id: 'thu-1400', who: 'aisha', day: 'Thu 12 Nov', long: 'Thursday, 12 November', at: '14:00', span: '14:00 – 14:50', today: true },
+  { id: 'fri-1030', who: 'aisha', day: 'Fri 13 Nov', long: 'Friday, 13 November', at: '10:30', span: '10:30 – 11:20', today: false },
+  { id: 'mon-1400', who: 'aisha', day: 'Mon 16 Nov', long: 'Monday, 16 November', at: '14:00', span: '14:00 – 14:50', today: false },
+  { id: 'p-fri-1500', who: 'priya', day: 'Fri 13 Nov', long: 'Friday, 13 November', at: '15:00', span: '15:00 – 15:50', today: false },
+  { id: 'p-mon-1100', who: 'priya', day: 'Mon 16 Nov', long: 'Monday, 16 November', at: '11:00', span: '11:00 – 11:50', today: false }
+];
+const MODES = { campus: 'On campus', online: 'Online' };
+const COUNSELLORS = [
+  { id: 'aisha', name: 'Aisha Rahman', first: 'Aisha', initials: 'AR', years: 7, modes: ['campus', 'online'],
+    focus: 'Academic pressure, adjustment and student life.',
+    bio: 'Aisha works with students navigating academic pressure, relationships and university life.' },
+  { id: 'priya', name: 'Priya Nair', first: 'Priya', initials: 'PN', years: 4, modes: ['online'],
+    focus: 'Sleep, worry and settling into university.',
+    bio: 'Priya offers online sessions for students dealing with sleep problems, worry and big transitions.' }
+];
+const who = id => COUNSELLORS.find(c => c.id === id) || COUNSELLORS[0];
+const slotsOf = id => SLOTS.filter(s => s.who === id);
+const ROUTES = [
+  { id: 'campus', icon: 'heart', name: 'Campus emergency counselling', when: '24/7',
+    what: 'Rings the on-call university counsellor. You talk first; nothing is shared unless you say so.' },
+  { id: 'security', icon: 'shield', name: 'University security', when: '24h',
+    what: 'Connects to the campus security desk, who can come to you on campus.' },
+  { id: 'befrienders', icon: 'phone', name: 'Befrienders helpline', when: '24h',
+    what: 'Opens a call to trained volunteers outside the university. Confidential and anonymous.' }
+];
+const slotById = id => SLOTS.find(s => s.id === id);
+
+/* ============================================================
+   State
+   ============================================================ */
+function freshState() {
+  return {
+    draft: { mood: null, energy: null, stress: null, sleep: null, note: '' },
+    entry: null,                     // today's saved check-in
+    past: [                          // earlier sample entries (mood null = no entry that day)
+      { day: 'Thu 5', mood: 2, energy: 1 }, { day: 'Fri 6', mood: 3, energy: 1 }, { day: 'Sat 7', mood: null },
+      { day: 'Sun 8', mood: 2, energy: 1 }, { day: 'Mon 9', mood: 2, energy: 1 }, { day: 'Tue 10', mood: 1, energy: 0 }
+    ],
+    show: { entry: false, appt: false },
+    counsellor: 'aisha', query: '', only: { today: false, campus: false },
+    slot: null, mode: 'campus', reason: null, share: false, ack: false,
+    taken: [],
+    request: null,                   // what was actually sent: a snapshot
+    prefs: { lock: false, remind: false, dash: false },
+    error: '', failNext: false, takeNext: false,
+    filter: 'all', context: false, offer: null,
+    sheet: null, toast: ''
+  };
+}
+const SCENARIO_ENTRY = { mood: 1, energy: 0, stress: 2, sleep: 0, note: 'Programming deadlines are piling up.' };
+
+let S = freshState();
+const nav = { at: 'home', trail: [] };
+
+/* ============================================================
+   Small HTML helpers (template strings)
+   ============================================================ */
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const goTo = key => `data-go="${key}"`;
+const run = (name, arg = '') => `data-do="${name}" data-arg="${esc(arg)}"`;
+/* Instrument Serif has no curly apostrophe glyph, so display roles use a straight one. */
+const t = (text, role = 'body', cls = '') =>
+  `<p class="t t-${role} ${cls}">${esc(role === 'title' || role === 'display' ? String(text).replace(/’/g, "'") : text)}</p>`;
+const meta = text => t(text, 'meta', 'muted');
+const rule = '<div class="rule" role="presentation"></div>';
+const tag = (text, tone = '') => `<span class="tag ${tone}">${esc(text)}</span>`;
+const btn = (label, attrs, tone = '', disabled = false) =>
+  `<button class="btn ${tone}" ${attrs}${disabled ? ' disabled' : ''}>${esc(label)}</button>`;
+const chip = (label, on, attrs, opts = {}) =>
+  `<button class="chip ${opts.fit ? 'fit' : ''} ${on ? 'on' : ''}" aria-pressed="${!!on}" ${attrs}${opts.off ? ' disabled' : ''}>${esc(label)}</button>`;
+const card = (inner, tone = '', gap = 12, pad = 20) => `<div class="card ${tone}" style="gap:${gap}px;padding:${pad}px">${inner}</div>`;
+const col = (inner, gap = 12) => `<div class="col g${gap}">${inner}</div>`;
+const link = (icon, title, desc, attrs, urgent = false) =>
+  `<button class="link ${urgent ? 'urgent' : ''}" ${attrs}><span class="ico">${ico(icon)}</span><span class="grow"><b>${esc(title)}</b><span class="d">${esc(desc)}</span></span>${ico('arrow', 20)}</button>`;
+const list = pairs => `<div class="list">${pairs.map(([k, v]) => `<div class="it"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('')}</div>`;
+const tick = (label, on, attrs, disabled = false) =>
+  `<button class="tick" role="checkbox" aria-checked="${!!on}" ${attrs}${disabled ? ' disabled' : ''}><span class="box" aria-hidden="true">${on ? '✓' : ''}</span><span>${esc(label)}</span></button>`;
+const toggle = (label, desc, on, attrs) =>
+  `<button class="switch" role="switch" aria-checked="${!!on}" ${attrs}><span class="grow">${t(label)}${t(desc, 'label', 'muted')}</span><span class="track" aria-hidden="true"></span></button>`;
+const badge = (icon, urgent = false) => `<div class="badge ${urgent ? 'urgent' : ''}">${ico(icon, 28)}</div>`;
+const heading = (title, copy) => col(t(title, 'title') + (copy ? t(copy, 'body', 'muted') : ''), 10);
+const steps = (n, labels) =>
+  `<div class="steps"><div class="lbl"><span>${n} of ${labels.length} · ${esc(labels[n - 1])}</span><span>${n === labels.length ? 'Almost there' : 'Getting started'}</span></div><div class="bar">${labels.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div>`;
+const avatar = (initials, size = 56) => `<div class="avatar" style="width:${size}px;height:${size}px">${esc(initials)}</div>`;
+const errorLine = msg => msg ? `<div class="error" role="alert">${ico('info', 18)}<span>${esc(msg)}</span></div>` : '';
+
+/* Icons — single-stroke line set */
+const ICONS = {
+  back: 'M15 5l-7 7 7 7', arrow: 'M4 12h16M14 6l6 6-6 6', home: 'M3 11l9-7 9 7v10h-6v-6H9v6H3z',
+  moon: 'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z', lock: 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  shield: 'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5', calendar: 'M4 6h16v15H4zM8 3v5M16 3v5M4 11h16',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.5 2', check: 'M5 12.5l4.5 4.5L19 7',
+  phone: 'M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2C10.5 21 3 13.5 3 5a2 2 0 0 1 2-2z',
+  heart: 'M12 20s-8-4.8-8-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.8C20 15.2 12 20 12 20z',
+  pin: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 8.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z',
+  video: 'M3 7h12v10H3zM15 10.5l6-3v9l-6-3', info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 7.5v.5',
+  pen: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  out: 'M12 15V3M7 8l5-5 5 5M4 14v7h16v-7', trash: 'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15', person: 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0',
+  list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0'
+};
+function ico(name, size = 24) {
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[name] || ICONS.info}"/></svg>`;
+}
+
+/* Orbit mark: an original mood emblem. null = neutral (never reveals mood). */
+function orbit(level, size) {
+  const heavy = level !== null && level < 2;
+  const tilt = level === null ? 0 : (level - 2) * 9;
+  const sweep = level === null ? 80 : 80 + (2 - level) * 14;
+  const body = heavy ? 'var(--peach)' : level === null ? 'var(--peach)' : 'var(--sage)';
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="50" fill="${body}"/>
+    <ellipse cx="60" cy="60" rx="56" ry="20" fill="none" stroke="var(--primary)" stroke-width="1" transform="rotate(${-24 + tilt} 60 60)"/>
+    <ellipse cx="60" cy="60" rx="40" ry="54" fill="none" stroke="var(--clay)" stroke-width="1" transform="rotate(${30 - tilt} 60 60)"/>
+    <path d="M22 66 Q60 ${sweep} 98 58" fill="none" stroke="var(--primary)" stroke-width="1.4"/>
+    <circle cx="${heavy ? 48 : 76}" cy="${heavy ? 64 : 62}" r="5" fill="var(--primary)"/>
+  </svg>`;
+}
+
+function apptCard(slotId, mode) {
+  const s = slotById(slotId) || SLOTS[0];
+  return card(
+    `<div class="row g12">${ico('calendar')}<div class="col g4 grow">${t(s.long, 'label')}${t(s.span, 'section')}</div></div>${rule}` +
+    `<div class="row g12">${ico(mode === 'online' ? 'video' : 'pin')}${t(mode === 'online' ? 'Online session · link sent after confirmation' : 'On campus · Location to follow', 'body', 'muted')}</div>` +
+    meta('Campus time · UTC+8 · Sample slot'), 'outline');
+}
+const checkinLine = e => `${MOOD[e.mood]} mood · ${ENERGY[e.energy]} energy`;
+const contextLine = e => `${e.stress === null ? 'Stress not recorded' : STRESS[e.stress] + ' stress'} · ${e.sleep === null ? 'Sleep not recorded' : SLEEP[e.sleep] + ' sleep'}`;
+const statusWord = r => ({ pending: 'AWAITING CONFIRMATION', confirmed: 'APPOINTMENT CONFIRMED', offered: 'NEW TIME SUGGESTED' }[r.status]);
+
+/* ============================================================
+   Screens. Each returns { title, bar, body, dock, back?, sos? }
+   bar: 'student' | 'staff' | 'sub' | 'sub-staff'
+   ============================================================ */
+const SCREENS = {
+
+  welcome: () => ({
+    title: 'Welcome', bar: 'student',
+    body: `<div style="display:flex;justify-content:center;padding-top:8px">${orbit(null, 200)}</div>
+      ${col(t('A quieter way\nto find support.', 'display') + t('A daily check-in, a person to talk to, and help when it matters.', 'body', 'muted'), 16)}
+      ${col(rule + [['01', 'Notice how you feel'], ['02', 'Find campus counselling'], ['03', 'Reach urgent support']].map(([n, l]) => `<div class="row g16">${meta(n)}${t(l, 'label')}</div>`).join(''), 14)}`,
+    dock: btn('Explore your space', goTo('home')) + btn('Privacy, in plain language', goTo('confidentiality'), 'plain')
+  }),
+
+  home: () => {
+    const e = S.entry, r = S.request, open = S.prefs.dash;
+    let check;
+    if (!e) {
+      check = card(`<div class="row g12">${tag('DAILY CHECK-IN')}${meta('About 1 min · 4 quick choices')}</div>
+        ${t('How has today felt?', 'section')}${t('A little room to notice your mood, energy and rest.', 'body', 'muted')}
+        ${btn('Check in', goTo('checkin'))}`, 'sage', 16);
+    } else if (S.show.entry || open) {
+      check = card(`<div class="row g12">${tag('TODAY')}${meta('Visible until you hide it')}</div>
+        ${t('Check-in saved', 'section')}${t(checkinLine(e), 'body', 'muted')}${t(contextLine(e), 'label', 'muted')}
+        <div class="quick">${btn('View entry', goTo('entry'), 'ghost')}${open ? '' : btn('Hide', run('hide', 'entry'), 'plain')}</div>`, 'sage', 14);
+    } else {
+      check = `<button class="card sage" style="gap:12px;border:0" ${run('reveal', 'entry')} aria-label="Check-in saved. Tap to show details">
+        <span class="row g12">${tag('TODAY')}${meta('Details hidden')}</span>
+        ${t('Check-in saved', 'section')}
+        <span class="row g8 muted">${ico('eye', 18)}${t('Tap to show', 'label', 'muted')}</span></button>`;
+    }
+    let appt = '';
+    if (r) {
+      const s = slotById(r.slot);
+      appt = S.show.appt || open
+        ? card(`${tag(statusWord(r), 'blue')}${t({ pending: 'Waiting for confirmation.', confirmed: 'A time to talk.', offered: `${who(r.counsellor).first} suggested a new time.` }[r.status], 'section')}
+          ${t(`${who(r.counsellor).name} · ${s.day}, ${s.at}`, 'label', 'muted')}
+          <div class="quick">${btn('View request', goTo('status'), 'ghost')}${open ? '' : btn('Hide', run('hide', 'appt'), 'plain')}</div>`, 'outline', 14)
+        : `<button class="card" style="gap:12px" ${run('reveal', 'appt')} aria-label="Appointment update. Tap to show">
+          <span class="row g12">${tag('UPDATE', 'blue')}${r.status !== 'pending' ? meta('New') : meta('No details shown')}</span>
+          ${t('Appointment update', 'section')}
+          <span class="row g8 muted">${ico('eye', 18)}${t('Tap to show', 'label', 'muted')}</span></button>`;
+    }
+    const recorded = S.past.map(p => p.mood !== null).concat(!!e);
+    const week = `<div class="days">${['T', 'F', 'S', 'S', 'M', 'T', 'W'].map((d, i) =>
+      `<div class="d"><span>${d}</span><span class="m ${recorded[i] ? 'done' : ''} ${i === 6 ? 'today' : ''}">${recorded[i] ? ico('check', 14) : ''}</span><span class="n">${5 + i}</span></div>`).join('')}</div>`;
+    return {
+      title: 'Dashboard', bar: 'student',
+      body: `<div class="hello"><div>${meta('WEDNESDAY, 11 NOVEMBER')}${t('Evening,\nDaniel.', 'display')}</div>${orbit(null, 96)}</div>
+        ${check}${appt}
+        ${col(`<div class="row g12"><div class="grow">${t('This week', 'section')}</div><button class="btn plain" style="width:auto" ${goTo('history')}>History</button></div>${week}${meta('Ticks show days you checked in. Moods stay in History.')}`, 12)}
+        ${rule}
+        ${link('calendar', 'Find a time to talk', 'Browse privately. Share when you’re ready.', goTo('counsellors'))}
+        ${link('shield', 'Your privacy choices', 'See what stays private and what is shared.', goTo('privacy'))}`
+    };
+  },
+
+  checkin: () => {
+    const d = S.draft;
+    return {
+      title: 'Daily check-in', bar: 'sub', back: 'leave-checkin',
+      body: `${steps(1, ['Mood & energy', 'A little context'])}
+        ${heading('How did today feel?')}
+        <div class="hero">${orbit(d.mood, 132)}<span class="word">${d.mood === null ? 'Choose your mood' : esc(MOOD[d.mood])}</span></div>
+        <div class="chips">${MOOD.map((m, i) => chip(m, d.mood === i, run('set', 'mood:' + i))).join('')}</div>
+        ${col(t('And your energy?', 'section') + `<div class="chips">${ENERGY.map((m, i) => chip(m, d.energy === i, run('set', 'energy:' + i))).join('')}</div>`, 12)}
+        ${errorLine(S.error)}
+        <div class="row g8 muted">${ico('lock', 18)}${meta('Your check-in is private unless you choose to share it.')}</div>`,
+      dock: btn('Continue', run('continue'))
+    };
+  },
+
+  context: () => {
+    const d = S.draft;
+    return {
+      title: 'A little context', bar: 'sub', back: 'checkin',
+      body: `${steps(2, ['Mood & energy', 'A little context'])}
+        ${heading('What else shaped today?', 'These details are optional.')}
+        ${col(t('Stress level', 'section') + `<div class="chips">${STRESS.map((m, i) => chip(m, d.stress === i, run('set', 'stress:' + i))).join('')}</div>` +
+          meta('Choosing “High” only adds a gentle support suggestion after you save. Nobody is alerted.'), 12)}
+        ${col(t('Did you get enough sleep?', 'section') + `<div class="chips">${SLEEP.map((m, i) => chip(m, d.sleep === i, run('set', 'sleep:' + i))).join('')}</div>`, 12)}
+        ${rule}
+        ${link(d.note ? 'pen' : 'pen', d.note ? 'Your private note' : 'Add a private note', d.note ? d.note : 'Only if you want to. Never shared.', goTo('note'))}`,
+      dock: meta('Saved privately. Nothing is sent to a counsellor.') + btn('Save check-in', run('save')) + btn('Skip these details', run('save', 'skip'), 'plain')
+    };
+  },
+
+  note: () => ({
+    title: 'A private note', bar: 'sub', back: 'context',
+    body: `${heading('Anything on your mind?', 'Optional. This note never goes into an appointment request.')}
+      <label class="col g8">${t('Your note', 'label')}<textarea class="textarea" maxlength="500" data-model="note" placeholder="e.g. Deadlines are piling up.">${esc(S.draft.note)}</textarea></label>
+      ${meta('Private note · Up to 500 characters')}`,
+    dock: btn('Done', goTo('context'))
+  }),
+
+  saved: () => {
+    const e = S.entry, heavy = e.stress === 2 || e.mood <= 1;
+    return {
+      title: 'Check-in saved', bar: 'sub', back: 'home',
+      body: `${badge('check')}${heading('You’re checked in.', 'You can come back to this whenever you need to.')}
+        ${card(meta('TODAY · 11 NOV') + t(MOOD[e.mood] + ' mood', 'section') + t(ENERGY[e.energy] + ' energy') + rule + t(contextLine(e), 'label', 'muted') + (e.note ? meta('Private note saved') : ''))}
+        ${heavy ? card(t('Today sounded heavy.', 'label') + t('If it would help, you can look at campus support. Nobody has been alerted.', 'body', 'muted') + btn('Browse counselling', goTo('counsellors'), 'ghost'), 'sage', 12) :
+          link('calendar', 'Want to talk it through?', 'Explore campus support without committing.', goTo('counsellors'))}`,
+      dock: btn('Back to your space', goTo('home')) + btn('View mood history', goTo('history'), 'plain')
+    };
+  },
+
+  history: () => {
+    const days = S.past.concat({ day: 'Wed 11', mood: S.entry ? S.entry.mood : null });
+    const any = days.some(d => d.mood !== null);
+    const bars = days.map(({ day, mood: m }) => `<div class="b"><span>${day}</span><span class="lane">${m === null ? '' : `<i style="width:${20 + m * 20}%;background:${m < 2 ? 'var(--peach)' : 'var(--primary)'}"></i>`}</span><span>${m === null ? '—' : MOOD[m]}</span></div>`).join('');
+    const older = S.past.filter(p => p.mood !== null).reverse().slice(0, 2)
+      .map(p => `<div class="link" style="cursor:default"><span class="grow">${t(p.day + ' Nov', 'label', 'muted')}${t(MOOD[p.mood] + ' mood', 'section')}${t(ENERGY[p.energy] + ' energy', 'label', 'muted')}</span></div>`);
+    const entries = (S.entry ? [`<button class="link" ${goTo('entry')}><span class="grow">${t('Today · 11 Nov', 'label', 'muted')}${t(MOOD[S.entry.mood] + ' mood', 'section')}${t(ENERGY[S.entry.energy] + ' energy', 'label', 'muted')}</span>${ico('arrow', 20)}</button>`] : []).concat(older);
+    return {
+      title: 'Mood history', bar: 'sub', back: 'home',
+      body: any ? `${heading('Your recent days.')}
+        ${card(`<div class="row g8"><div class="grow">${t('5 – 11 November', 'label')}</div>${tag('SAMPLE')}</div><div class="bars">${bars}</div>${meta('A dash means no entry. A personal record, not a clinical score.')}`, '', 16)}
+        ${col(t('Entries', 'section') + entries.join(rule), 8)}`
+        : `${badge('calendar')}${heading('A place for your days.', 'No check-ins are stored. New ones will appear here when you’re ready.')}`,
+      dock: btn(any ? 'New check-in' : 'Start a check-in', goTo('checkin'), any ? 'ghost' : '')
+    };
+  },
+
+  entry: () => {
+    const e = S.entry;
+    return {
+      title: 'Your check-in', bar: 'sub', back: 'BACK',
+      body: `${tag('11 NOVEMBER')}${heading('Today’s check-in.')}
+        ${list([['Mood', MOOD[e.mood]], ['Energy', ENERGY[e.energy]], ['Stress', e.stress === null ? 'Not recorded' : STRESS[e.stress]], ['Sleep', e.sleep === null ? 'Not recorded' : SLEEP[e.sleep]]])}
+        ${e.note ? card(`<div class="row g8">${ico('lock', 16)}${t('Private note', 'label')}</div>` + t(e.note, 'body', 'muted')) : ''}`,
+      dock: btn('Edit check-in', run('edit')) + btn('Delete this entry', run('sheet', 'delete-entry'), 'plain')
+    };
+  },
+
+  counsellors: () => ({
+    title: 'Campus counselling', bar: 'sub', back: 'BACK',
+    body: `${heading('A person to talk to.', 'Browse available support before sharing anything.')}
+      <label class="col g8">${t('Search counsellors', 'label')}<input class="search" type="search" data-model="query" value="${esc(S.query)}" placeholder="Name or area of support" autocomplete="off"></label>
+      <div class="chips" role="group" aria-label="Filter counsellors">${chip('Available today', S.only.today, run('only', 'today'))}${chip('On campus', S.only.campus, run('only', 'campus'))}</div>
+      <div class="col g16" data-results>${counsellorResults()}</div>
+      ${col(rule + t('Not sure where to start?', 'section') + t('Read how campus counselling works.', 'body', 'muted') + btn('What to expect', goTo('expect'), 'plain'), 12)}`
+  }),
+
+  profile: () => {
+    const c = who(S.counsellor);
+    return {
+      title: 'Counsellor profile', bar: 'sub', back: 'BACK',
+      body: `${steps(1, ['Choose a time', 'Review & share'])}
+        <div class="portrait">${avatar(c.initials, 72)}<div>${t(c.name, 'section')}${t('University counsellor', 'label', 'muted')}</div></div>
+        ${col(t('A space to make sense\nof what’s going on.', 'title') + t(c.bio, 'body', 'muted'), 14)}
+        ${list([['Experience', `${c.years} years in university counselling`], ['Sessions', `${c.modes.map(m => MODES[m]).join(' or ')} · about 50 minutes`]])}
+        ${col(t('Choose a time', 'section') + `<div class="chips">${slotsOf(c.id).map(s => chip(`${s.day.slice(0, 6)} · ${s.at}`, S.slot === s.id, run('pick-slot', s.id), { off: S.taken.includes(s.id) })).join('')}</div>` +
+          (freeSlot(c.id) ? meta('Campus time · UTC+8 · Sample availability') : errorLine(`No sample times left with ${c.first}. Use “Start fresh” on the right to reset.`)), 12)}
+        ${link('shield', 'What will be shared?', 'You choose on the next screen.', goTo('confidentiality'))}`,
+      dock: btn('Review request', run('to-review'), '', !S.slot)
+    };
+  },
+
+  review: () => {
+    const c = who(S.counsellor);
+    const e = S.entry, sees = ['Your name', 'Year 3 · Computer Science', 'Requested time and format',
+      S.reason ? (S.reason === 'Prefer not to say' ? 'Reason: prefer not to say' : 'Reason: ' + S.reason) : 'Reason: not given'];
+    if (S.share && e) sees.push('Today’s check-in summary');
+    const keeps = ['Private notes', 'Mood history'];
+    if (!(S.share && e)) keeps.unshift('Today’s check-in');
+    keeps.push('Other entries');
+    return {
+      title: 'Review your request', bar: 'sub', back: 'BACK',
+      body: `${steps(2, ['Choose a time', 'Review & share'])}
+        ${apptCard(S.slot, S.mode)}
+        ${col(t('How would you like to meet?', 'section') + `<div class="chips">${Object.entries(MODES).map(([k, v]) => chip(v, S.mode === k, run('mode', k), { off: !c.modes.includes(k) })).join('')}</div>` +
+          (c.modes.length < 2 ? meta(`${c.first} offers online sessions only.`) : ''), 12)}
+        ${col(`<div class="row g8">${t('Why are you visiting?', 'section')}${meta('optional')}</div><div class="chips">${REASONS.map(r => chip(r, S.reason === r, run('reason', r), { fit: true })).join('')}</div>`, 12)}
+        ${col(t('Share today’s check-in?', 'section') +
+          (e ? tick('Include this check-in', S.share, run('share')) : tick('No check-in today to include', false, '', true)) +
+          (S.share && e ? card(t(`${c.first} would see`, 'label') + t(checkinLine(e)) + t(contextLine(e), 'label', 'muted') + meta('Your private note is never included.'), 'sage', 8, 16) : '') +
+          `<div class="split" role="group" aria-label="What ${esc(c.first)} sees and what stays private">
+            <div class="sees"><h4>${ico('check', 16)}${esc(c.first)} sees</h4><ul>${sees.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div class="keeps"><h4>${ico('lock', 16)}Stays private</h4><ul>${keeps.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+          </div>` +
+          meta('Reminders show only “CampusCare update” — no details on your lock screen.'), 12)}
+        ${col(btn('Read confidentiality information', goTo('confidentiality'), 'plain') + tick('I have read the appointment privacy information', S.ack, run('ack')) + errorLine(S.error), 4)}`,
+      dock: btn('Send request', run('send')) + `<p class="t t-meta muted" style="text-align:center">${esc(c.first)} confirms before anything is booked.</p>`
+    };
+  },
+
+  'send-failed': () => ({
+    title: 'Request not sent', bar: 'sub', back: 'review',
+    body: `${badge('info')}${heading('Your request wasn’t sent.', `Nothing was shared with ${who(S.counsellor).first}. Your time, reason and sharing choices are kept.`)}`,
+    dock: btn('Try again', run('send')) + btn('Back to review', goTo('review'), 'plain')
+  }),
+
+  'slot-taken': () => ({
+    title: 'Time unavailable', bar: 'sub', back: 'profile',
+    body: `${badge('calendar')}${heading('That time was just taken.', 'Your session type, reason and sharing choices are kept. Choose another time.')}`,
+    dock: btn('Choose another time', goTo('profile'))
+  }),
+
+  status: () => {
+    const r = S.request;
+    if (!r) return { title: 'Request status', bar: 'sub', back: 'home', body: heading('No request yet.', 'When you send one, its status appears here.'), dock: btn('Find a time to talk', goTo('counsellors')) };
+    const done = r.status === 'confirmed';
+    const offer = r.status === 'offered' ? slotById(r.offer) : null;
+    const n = who(r.counsellor).first;
+    return {
+      title: 'Request status', bar: 'sub', back: 'home',
+      body: `<div class="row g12">${badge(done ? 'check' : 'clock')}${tag(statusWord(r), done ? '' : 'blue')}</div>
+        ${heading(done ? 'Your time is confirmed.' : offer ? `${n} suggested another time.` : `Your request is with ${n}.`,
+          done ? 'Your appointment details are below.' : offer ? 'Accept it, or choose a different time. Nothing is booked yet.' : `${n} will confirm this time or suggest another. We’ll send a discreet update.`)}
+        ${offer ? card(t(`Suggested by ${n}`, 'label') + t(`${offer.long}\n${offer.span}`, 'section') + `<div class="quick">${btn('Accept this time', run('accept-offer'))}${btn('Choose another', run('rebook'), 'ghost')}</div>`, 'sage', 12) : apptCard(r.slot, r.mode)}
+        ${done ? card(t(`A note from ${n}`, 'label') + t('You don’t need to prepare a long explanation. We can start with what feels useful to you.', 'body', 'muted')) : ''}
+        ${col(t('What you sent', 'section') + list([['Reason', r.reason || 'Not given'], ['Check-in', r.shared ? 'Shared · ' + checkinLine(r.shared) : 'Not shared'], ['Sent', 'Wed 11 Nov · 22:18']]), 12)}
+        <div class="track-steps">${[['Request received', 'Your time and sharing choices are saved.', true],
+          ['Counsellor review', done ? `${n} confirmed this time.` : offer ? `${n} suggested another time.` : `${n} will confirm or suggest another time.`, done || !!offer],
+          ['Appointment', done ? 'Booked. See details above.' : 'Booked only after confirmation.', done]]
+          .map(([a, b, on]) => `<div class="s"><span class="dot ${on ? 'on' : ''}">${on ? '✓' : ''}</span><span>${`<strong>${a}</strong>${b}`}</span></div>`).join('')}</div>`,
+      dock: btn('Back to your space', goTo('home')) + btn(done ? 'Cancel appointment' : 'Withdraw request', run('sheet', 'withdraw'), 'plain')
+    };
+  },
+
+  sos: () => ({
+    title: 'Urgent support', bar: 'sub', back: 'BACK', sos: false,
+    body: `<div class="row g10 urgent-ink">${ico('phone')}${t('SUPPORT NOW', 'label', 'urgent-ink')}</div>
+      ${heading('Urgent support.', 'Choose who to contact. Nothing happens until you choose — no check-in needed.')}
+      <div class="col g12">${ROUTES.map((r, i) => `<button class="route ${i === 0 ? 'first' : ''}" ${run('route', r.id)}><span class="ri">${ico(r.icon)}</span><span class="grow"><b>${esc(r.name)}</b><span class="d">${esc(r.what)}</span></span><span class="when">${r.when}</span></button>`).join('')}</div>
+      ${card(t('In immediate danger?', 'label', 'urgent-ink') + t('Call local emergency services first.', 'body', 'muted'), 'blush', 8, 16)}
+      <div class="row g8 muted" style="align-items:flex-start">${ico('shield', 18)}${meta('Contacts verified by University Student Services (sample). Your location is shared only if you allow it. This prototype places no calls.')}</div>`,
+    dock: btn('Back to where I was', run('back'), 'ghost')
+  }),
+
+  privacy: () => ({
+    title: 'Privacy', bar: 'sub', back: 'BACK',
+    body: `${heading('Your information.\nYour choices.')}
+      ${col(t('Dashboard', 'section') + toggle('Show check-in and appointment details', S.prefs.dash ? 'On · Mood and counsellor’s name visible on Home' : 'Off · Home shows neutral cards until you tap', S.prefs.dash, run('pref', 'dash')) + rule, 14)}
+      ${col(t('Notifications', 'section') + toggle('Show appointment details', S.prefs.lock ? 'On · Details may appear on the lock screen' : 'Off · “CampusCare update” only', S.prefs.lock, run('pref', 'lock')) +
+        toggle('Check-in reminders', S.prefs.remind ? 'On · Daily at 21:00' : 'Off · At your own pace', S.prefs.remind, run('pref', 'remind')), 16)}
+      ${rule}
+      ${col(t('Sharing', 'section') + t(S.request && S.request.shared ? 'Your current request includes one check-in summary. You can withdraw future access.' : 'No check-in is shared with a counsellor.', 'body', 'muted') +
+        (S.request && S.request.shared ? btn('Withdraw check-in access', run('sheet', 'unshare'), 'ghost') : ''), 12)}
+      ${rule}
+      ${col(t('Your records', 'section') + link('out', 'Export check-ins', 'Review the information before exporting.', run('toast', 'Export preview only — no file was created.')) + link('trash', 'Delete check-ins', 'Appointments are kept separately.', run('sheet', 'delete-all')), 8)}
+      ${btn('Confidentiality & data use', goTo('confidentiality'), 'plain')}`
+  }),
+
+  confidentiality: () => ({
+    title: 'Confidentiality', bar: 'sub', back: 'BACK',
+    body: `${heading('Privacy, explained.', 'Browse first. Share by choice.')}
+      ${list([['Check-ins', 'Private by default. Shared only if you tick “Include this check-in”.'], ['Appointment request', 'Name, year & programme, time, format and any reason you choose.'], ['Private notes', 'Never included in a request.'], ['Who can see it', 'Only the counsellor assigned to your request.']])}
+      ${card(t('Confidentiality has limits', 'label') + t('The university must approve the exact access rules, safety procedure, retention period and cancellation terms.', 'body', 'muted'), 'sage', 10, 16)}`,
+    dock: btn('Back', run('back'), 'ghost')
+  }),
+
+  expect: () => ({
+    title: 'What to expect', bar: 'sub', back: 'BACK',
+    body: `${badge('calendar')}${heading('What happens next?', 'Pick a time, choose what to share, then send a request. Your counsellor confirms or suggests another time. Nothing is booked until they confirm.')}`,
+    dock: btn('Got it', run('back'))
+  }),
+
+  /* ---------------- Counsellor side ---------------- */
+  queue: () => {
+    const items = queueItems();
+    const shown = items.filter(i => S.filter === 'all' || (S.filter === 'urgent' ? i.urgent : i.today));
+    const count = f => items.filter(i => f === 'all' || (f === 'urgent' ? i.urgent : i.today)).length;
+    return {
+      title: 'Counsellor workspace', bar: 'staff',
+      body: `<div class="hello"><div>${meta('THURSDAY, 12 NOVEMBER')}${t('Morning,\nAisha.', 'display')}</div>${avatar('AR')}</div>
+        <div class="tiles"><div><span class="big">${String(count('urgent')).padStart(2, '0')}</span>${meta('URGENT FOLLOW-UP')}</div><div><span class="big">${String(items.filter(i => i.isNew).length).padStart(2, '0')}</span>${meta('NEW REQUESTS')}</div></div>
+        ${col(t('Requests', 'section') + `<div class="chips" role="group" aria-label="Filter requests">${[['urgent', 'Urgent'], ['today', 'Today'], ['all', 'All']].map(([k, l]) => chip(`${l} ${count(k)}`, S.filter === k, run('filter', k), { fit: true })).join('')}</div>`, 12)}
+        <div class="col g12">${shown.map(reqCard).join('') || card(t('Nothing here.', 'label') + meta('No requests match this filter.'))}</div>
+        ${!S.request ? card(t('Daniel hasn’t sent a request yet.', 'label') + meta('Use “Load Daniel’s scenario” to see his request here.'), 'sage', 8, 16)
+          : S.request.counsellor !== 'aisha' ? card(t('Daniel booked another counsellor.', 'label') + meta('His request is not assigned to you, so it is not shown.'), 'sage', 8, 16) : ''}
+        ${meta('Only requests assigned to you are shown. Sensitive details stay inside each request.')}`
+    };
+  },
+
+  request: () => {
+    const r = S.request;
+    const s = slotById(r.slot);
+    return {
+      title: 'Appointment request', bar: 'sub-staff', back: 'queue',
+      body: `<div class="row g12">${avatar('DT')}<div class="col g4">${t('Daniel Tan', 'section')}${t('Year 3 · Computer Science', 'label', 'muted')}</div></div>
+        ${tag(r.status === 'confirmed' ? 'CONFIRMED' : r.status === 'offered' ? 'NEW TIME OFFERED · AWAITING DANIEL' : 'ROUTINE REQUEST · AWAITING REVIEW', 'blue')}
+        ${apptCard(r.slot, r.mode)}
+        ${list([['Reason', r.reason || 'Not given'], ['Sent', 'Wed 11 Nov · 22:18'], ['Requested for', s.today ? 'Today' : s.day]])}
+        ${col(`<div class="row g8">${t('Shared by Daniel', 'section')}${ico('lock', 18)}</div>` +
+          (!S.context ? btn('View shared context', run('context'), 'ghost')
+            : r.shared ? list([['Mood', MOOD[r.shared.mood]], ['Energy', ENERGY[r.shared.energy]], ['Stress', r.shared.stress === null ? 'Not recorded' : STRESS[r.shared.stress]], ['Sleep', r.shared.sleep === null ? 'Not recorded' : SLEEP[r.shared.sleep]]])
+              : card(t('No check-in shared', 'label') + t('Daniel chose to send only his appointment details.', 'body', 'muted'), 'sage', 8, 16)) +
+          meta('Private notes and other records are not available to this role.'), 12)}
+        ${link('info', 'Urgency & escalation', 'Mood or stress alone does not establish danger.', goTo('escalation'))}`,
+      dock: r.status === 'pending' ? btn('Confirm & send details', run('staff-confirm')) + btn('Suggest another time', goTo('suggest'), 'plain') : btn('Back to requests', goTo('queue'), 'ghost')
+    };
+  },
+
+  suggest: () => ({
+    title: 'Suggest a time', bar: 'sub-staff', back: 'BACK',
+    body: `${heading('Offer another time.', 'Daniel will be asked to accept it before anything is booked.')}
+      <div class="chips">${slotsOf('aisha').filter(s => s.id !== S.request.slot).map(s => chip(`${s.day} · ${s.at}`, S.offer === s.id, run('offer', s.id), { off: S.taken.includes(s.id) })).join('')}</div>
+      ${meta('Campus time · UTC+8')}`,
+    dock: btn('Send suggestion', run('staff-offer'), '', !S.offer)
+  }),
+
+  'staff-done': () => {
+    const offered = S.request.status === 'offered';
+    return {
+      title: offered ? 'Suggestion sent' : 'Appointment confirmed', bar: 'sub-staff', back: 'queue',
+      body: `${badge('check')}${heading(offered ? 'Suggestion sent.' : 'Appointment confirmed.', 'Daniel receives a neutral “CampusCare update” notification. Details appear only inside the app.')}`,
+      dock: btn('Back to requests', goTo('queue')) + btn('See Daniel’s view', run('as-daniel'), 'plain')
+    };
+  },
+
+  'sos-followup': () => ({
+    title: 'SOS follow-up', bar: 'sub-staff', back: 'queue',
+    body: `${tag('URGENT · SOS FOLLOW-UP', 'urgent')}${heading('A clear next action.')}
+      ${list([['Student', 'Ref S-0412 (shown in full inside case file)'], ['Route used', 'Campus emergency counselling · 01:46'], ['Outcome', 'On-call counsellor spoke with the student'], ['Follow up by', 'Today, 12:00']])}
+      ${card(t('If a student reports immediate danger', 'section') + t('Use verified emergency contacts and the university escalation procedure.', 'body', 'muted'), 'blush', 12)}`,
+    dock: btn('Back to requests', goTo('queue'), 'ghost')
+  }),
+
+  escalation: () => ({
+    title: 'Urgency & escalation', bar: 'sub-staff', back: 'BACK',
+    body: `${tag('PROFESSIONAL REVIEW', 'urgent')}${heading('A clear next action.')}
+      ${t('A low mood, high stress or poor sleep entry alone does not establish immediate danger. The app never scores risk.', 'body', 'muted')}
+      ${card(t('If a student reports immediate danger', 'section') + t('Use verified emergency contacts and the university escalation procedure. Explain any information that must be shared.', 'body', 'muted'), 'blush', 12)}`,
+    dock: btn('Back', run('back'), 'ghost')
+  })
+};
+
+function queueItems() {
+  const items = [{ key: 'sos', urgent: true, today: true, isNew: false, label: 'URGENT · SOS FOLLOW-UP', who: 'Student ref S-0412', line: 'Used SOS overnight · follow up by 12:00', sent: '12 Nov · 01:46', to: 'sos-followup' }];
+  if (S.request && S.request.counsellor === 'aisha') {
+    const r = S.request, s = slotById(r.slot);
+    items.push({ key: 'daniel', urgent: false, today: s.today, isNew: r.status === 'pending',
+      label: r.status === 'pending' ? 'NEW REQUEST · AWAITING REVIEW' : r.status === 'confirmed' ? 'CONFIRMED' : 'NEW TIME OFFERED',
+      who: 'Daniel Tan', line: `${s.day} · ${s.at} · ${MODES[r.mode]}`, sub: r.reason ? r.reason : 'Reason not given', sent: '11 Nov · 22:18', to: 'request', quick: r.status === 'pending' });
+  }
+  items.push({ key: 'mei', urgent: false, today: false, isNew: false, label: 'RESCHEDULE REQUEST', who: 'Mei Lin', line: 'Routine follow-up · any afternoon next week', sent: '10 Nov · 16:05', to: null });
+  return items;
+}
+function freeSlot(id) { return slotsOf(id).find(s => !S.taken.includes(s.id)) || null; }
+function counsellorResults() {
+  const q = S.query.trim().toLowerCase();
+  const found = COUNSELLORS.filter(c =>
+    (!q || (c.name + ' ' + c.focus).toLowerCase().includes(q)) &&
+    (!S.only.today || slotsOf(c.id).some(s => s.today && !S.taken.includes(s.id))) &&
+    (!S.only.campus || c.modes.includes('campus')));
+  if (!found.length) return card(t('No matching counsellors.', 'label') + meta('Try another word or clear the filters.') + btn('Clear search and filters', run('clear-search'), 'ghost'), 'sage', 10, 16);
+  return found.map(c => card(`<div class="row g12">${avatar(c.initials)}<div class="col g4 grow">${t(c.name, 'section')}${meta(`University counsellor · ${c.years} years · ${c.modes.map(m => MODES[m]).join(' / ')}`)}</div></div>
+      ${t(c.focus, 'body', 'muted')}
+      <div class="next">Pick a time — you’ll review before anything is sent</div>
+      <div class="chips">${slotsOf(c.id).slice(0, 3).map(s => chip(`${s.day.slice(0, 3)} ${s.at}`, false, run('quick-slot', s.id), { off: S.taken.includes(s.id) })).join('')}</div>
+      ${btn('Meet ' + c.first, run('meet', c.id), 'ghost')}`, 'outline', 16)).join('');
+}
+function reqCard(i) {
+  return `<div class="req ${i.urgent ? 'is-urgent' : ''}">
+    <div class="row g8"><div class="grow">${tag(i.label, i.urgent ? 'urgent' : 'blue')}</div>${meta(i.sent)}</div>
+    ${t(i.who, 'section')}${t(i.line, 'label', 'muted')}${i.sub ? meta(i.sub) : ''}
+    ${i.quick ? `<div class="quick">${btn('Confirm', run('staff-confirm'))}${btn('Suggest time', goTo('suggest'), 'ghost')}</div>` : ''}
+    ${i.to ? `<button class="open" ${goTo(i.to)}>${i.key === 'daniel' ? 'Open request & shared context →' : 'Open →'}</button>` : meta('Sample item')}
+  </div>`;
+}
+
+/* ============================================================
+   Sheets (bottom dialogs inside the phone)
+   ============================================================ */
+const SHEETS = {
+  'leave': () => ({ title: 'Keep your check-in?', copy: 'You have unsaved choices.', actions: btn('Keep editing', run('close')) + btn('Discard and go Home', run('discard'), 'plain') }),
+  'withdraw': () => ({ title: S.request.status === 'confirmed' ? 'Cancel this appointment?' : 'Withdraw this request?', copy: `${who(S.request.counsellor).first} will see that it was withdrawn. Your check-ins are kept.`, actions: btn('Withdraw', run('withdraw'), 'danger') + btn('Keep it', run('close'), 'plain') }),
+  'delete-entry': () => ({ title: 'Delete this check-in?', copy: 'Only today’s check-in and its note are removed. Appointment information is kept.', actions: btn('Delete check-in', run('delete'), 'danger') + btn('Keep entry', run('close'), 'plain') }),
+  'delete-all': () => ({ title: 'Delete all check-ins?', copy: 'Every check-in and note, including earlier days, is removed. Appointments are kept separately.', actions: btn('Delete all check-ins', run('delete', 'all'), 'danger') + btn('Keep check-ins', run('close'), 'plain') }),
+  'unshare': () => ({ title: 'Withdraw future access?', copy: `${S.request ? who(S.request.counsellor).first : 'Your counsellor'} will no longer see your check-in summary. Anything already read cannot be recalled.`, actions: btn('Withdraw access', run('unshare'), 'danger') + btn('Keep sharing', run('close'), 'plain') }),
+  'route': id => { const r = ROUTES.find(x => x.id === id); return { title: r.name, copy: `${r.what} Available ${r.when}.`, actions: `<button class="btn" style="background:var(--sos-bg);color:var(--sos-ink)" ${run('call', r.id)}>${ico('phone', 20)}Call now</button>` + btn('Choose another option', run('close'), 'plain') }; }
+};
+
+/* ============================================================
+   Actions
+   ============================================================ */
+const hasDraft = () => Object.values(S.draft).some(v => v !== null && v !== '');
+const ACTIONS = {
+  set(arg) { const [k, v] = arg.split(':'); const n = Number(v); S.draft[k] = (k === 'stress' || k === 'sleep') && S.draft[k] === n ? null : n; S.error = ''; },
+  continue() { if (S.draft.mood === null || S.draft.energy === null) { S.error = 'Choose one mood and one energy level. Your choices are kept.'; return; } S.error = ''; open('context'); },
+  save(arg) {
+    const d = S.draft;
+    // Mood and energy are required wherever saving starts (the Screen picker can open step 2 directly).
+    if (d.mood === null || d.energy === null) { S.error = 'Choose one mood and one energy level before saving. Your other choices are kept.'; open('checkin'); return; }
+    const skip = arg === 'skip';   // "Skip these details" drops everything on step 2, including the note
+    S.entry = { mood: d.mood, energy: d.energy, stress: skip ? null : d.stress, sleep: skip ? null : d.sleep, note: skip ? '' : d.note };
+    S.draft = freshState().draft; S.show.entry = false; S.error = '';
+    open('saved', { replaceTo: 'home' });
+  },
+  'leave-checkin'() { if (hasDraft()) S.sheet = ['leave']; else open('home', { replaceTo: null }); },
+  home() {
+    if (['checkin', 'context', 'note'].includes(nav.at)) { ACTIONS['leave-checkin'](); return; }
+    S.error = ''; open('home', { replaceTo: null });
+  },
+  discard() { S.draft = freshState().draft; S.sheet = null; S.error = ''; open('home', { replaceTo: null }); },
+  edit() { S.draft = { ...S.entry }; open('checkin'); },
+  delete(arg) {
+    S.entry = null; S.sheet = null; S.share = false;
+    if (arg === 'all') S.past = S.past.map(p => ({ day: p.day, mood: null }));
+    open('history', { replaceTo: 'home' });
+  },
+  reveal(k) { S.show[k] = true; },
+  hide(k) { S.show[k] = false; },
+  only(k) { S.only[k] = !S.only[k]; },
+  'clear-search'() { S.query = ''; S.only = { today: false, campus: false }; },
+  meet(id) { if (S.counsellor !== id) S.slot = null; useCounsellor(id); open('profile'); },
+  'quick-slot'(id) { useCounsellor(slotById(id).who); S.slot = id; S.error = ''; open('review'); },
+  'pick-slot'(id) { S.slot = S.slot === id ? null : id; },
+  'to-review'() { if (S.slot) { S.error = ''; open('review'); } },
+  mode(k) { S.mode = k; },
+  reason(r) { S.reason = S.reason === r ? null : r; },
+  share() { S.share = !S.share; },
+  ack() { S.ack = !S.ack; S.error = ''; },
+  send() {
+    if (!S.ack) { if (nav.at !== 'review') open('review'); S.error = 'Tick the privacy acknowledgement to send. Sharing a check-in stays optional.'; return; }
+    if (S.failNext) { S.failNext = false; renderDesk(); open('send-failed'); return; }
+    if (S.takeNext) { S.takeNext = false; S.taken.push(S.slot); S.slot = null; renderDesk(); open('slot-taken'); return; }
+    S.request = { counsellor: S.counsellor, slot: S.slot, mode: S.mode, reason: S.reason, shared: S.share && S.entry ? { ...S.entry, note: undefined } : null, status: 'pending', offer: null };
+    S.show.appt = false; S.error = ''; S.context = false;
+    open('status', { replaceTo: 'home' });
+  },
+  'accept-offer'() { const r = S.request; r.slot = r.offer; r.offer = null; r.status = 'confirmed'; },
+  rebook() { useCounsellor(S.request.counsellor); S.slot = null; open('profile'); },
+  withdraw() { S.request = null; S.sheet = null; S.ack = false; S.share = false; S.reason = null; S.slot = null; open('home', { replaceTo: null }); },
+  unshare() { if (S.request) S.request.shared = null; S.share = false; S.sheet = null; },
+  route(id) { S.sheet = ['route', id]; },
+  call() { S.sheet = null; S.toast = 'Prototype — no call was placed.'; },
+  pref(k) { S.prefs[k] = !S.prefs[k]; },
+  sheet(arg) { S.sheet = [arg]; },
+  close() { S.sheet = null; },
+  toast(msg) { S.toast = msg; },
+  back() { goBack(); },
+  /* staff */
+  filter(k) { S.filter = k; },
+  context() { S.context = true; },
+  'staff-confirm'() { S.request.status = 'confirmed'; open('staff-done'); },
+  offer(id) { S.offer = id; },
+  'staff-offer'() { S.request.status = 'offered'; S.request.offer = S.offer; S.offer = null; open('staff-done', { replaceTo: 'queue' }); },
+  'as-daniel'() { S.show.appt = true; nav.trail = ['home']; nav.at = 'status'; }
+};
+/* Switching counsellor keeps the session format valid for that counsellor. */
+function useCounsellor(id) {
+  S.counsellor = id;
+  const c = who(id);
+  if (!c.modes.includes(S.mode)) S.mode = c.modes[0];
+}
+
+/* ============================================================
+   Navigation + rendering
+   ============================================================ */
+const phone = document.getElementById('phone');
+const STAFF = ['queue', 'request', 'suggest', 'staff-done', 'sos-followup', 'escalation'];
+
+function open(key, opts = {}) {
+  if (opts.replaceTo !== undefined) nav.trail = opts.replaceTo ? [opts.replaceTo] : [];
+  else if (key !== nav.at) nav.trail.push(nav.at);
+  nav.at = key;
+  nav.fresh = true;
+}
+function goBack() {
+  const s = SCREENS[nav.at]();
+  const b = s.back;
+  if (b && b !== 'BACK' && ACTIONS[b]) { ACTIONS[b](); return; }
+  if (b && b !== 'BACK' && SCREENS[b]) { nav.at = b; nav.trail = nav.trail.filter(k => k !== b); nav.fresh = true; return; }
+  nav.at = nav.trail.pop() || (STAFF.includes(nav.at) ? 'queue' : 'home'); nav.fresh = true;
+}
+
+function frame(key) {
+  const s = SCREENS[key]();
+  const staff = s.bar === 'staff' || s.bar === 'sub-staff';
+  const sos = s.sos !== false && !staff;
+  let bar;
+  if (s.bar === 'student' || s.bar === 'staff') {
+    bar = `<button class="wordmark" ${goTo(staff ? 'queue' : 'home')} aria-label="${staff ? 'Counsellor dashboard' : 'Dashboard'}"><b>campuscare.</b><span>${staff ? 'Counsellor dashboard' : key === 'home' ? 'Dashboard' : 'Student wellbeing'}</span></button>` +
+      (staff ? '' : `<button class="ibtn" ${run('theme')} aria-label="Toggle evening display">${ico('moon', 19)}</button>`);
+  } else {
+    bar = `<button class="ibtn edge" ${run('back')} aria-label="Back">${ico('back', 20)}</button><span class="title">${esc(s.title)}</span>` +
+      `<button class="ibtn" ${staff ? goTo('queue') : run('home')} aria-label="${staff ? 'Counsellor dashboard' : 'Dashboard'}">${ico('home', 18)}</button>`;
+  }
+  if (sos) bar += `<button class="sos-btn" ${goTo('sos')} aria-label="SOS — urgent support options">SOS</button>`;
+  const sheet = S.sheet ? (() => { const [name, arg] = S.sheet; const d = SHEETS[name](arg); return `<div class="scrim" ${run('close')}><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(d.title)}" data-stop>${t(d.title, 'section')}${t(d.copy, 'body', 'muted')}<div class="col g4">${d.actions}</div></div></div>`; })() : '';
+  return `<div class="statusbar"><span>${staff ? '09:12' : '22:14'}</span><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><span class="bat"></span></span></div>
+    <div class="topbar">${bar}</div>
+    <div class="viewport" tabindex="-1" aria-label="${esc(s.title)}"><div class="pad">${s.body}</div></div>
+    ${s.dock ? `<div class="dock">${s.dock}</div>` : ''}
+    <div class="grabber" aria-hidden="true"></div>${sheet}${S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : ''}`;
+}
+
+let toastTimer;
+function paint() {
+  const vp = phone.querySelector('.viewport');
+  const keep = !nav.fresh && vp ? vp.scrollTop : 0;
+  phone.innerHTML = frame(nav.at);
+  const nvp = phone.querySelector('.viewport');
+  nvp.scrollTop = keep;
+  if (nav.fresh) nvp.focus({ preventScroll: true });
+  nav.fresh = false;
+  document.getElementById('pick').value = PICKABLE.includes(nav.at) ? nav.at : '';
+  document.title = SCREENS[nav.at]().title + ' · CampusCare';
+  if (S.toast) { clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; paint(); }, 2600); }
+}
+
+phone.addEventListener('click', e => {
+  const el = e.target.closest('[data-go],[data-do]');
+  if (!el || el.disabled) return;
+  if (el.classList.contains('scrim') && e.target.closest('[data-stop]')) return;
+  if (el.dataset.go) { if (!guard(el.dataset.go)) return; S.error = ''; open(el.dataset.go); }
+  else if (el.dataset.do === 'theme') { setTheme(phone.classList.contains('night') ? 'paper' : 'night'); return; }
+  else ACTIONS[el.dataset.do](el.dataset.arg);
+  paint();
+});
+phone.addEventListener('input', e => {
+  const m = e.target.dataset.model;
+  if (m === 'note') S.draft.note = e.target.value;
+  if (m === 'query') { S.query = e.target.value; const box = phone.querySelector('[data-results]'); if (box) box.innerHTML = counsellorResults(); }
+});
+function guard(key) {
+  if ((key === 'request' || key === 'suggest') && !(S.request && S.request.counsellor === 'aisha')) return false;
+  if (key === 'entry' && !S.entry) { open('checkin'); paint(); return false; }
+  if (key === 'saved' && !S.entry) return false;
+  if (key === 'review' && !S.slot) {
+    const free = freeSlot(S.counsellor);
+    if (!free) { open('profile'); paint(); return false; }   // every sample time is taken: explain on the profile
+    S.slot = free.id;
+  }
+  return true;
+}
+
+/* ============================================================
+   Review desk
+   ============================================================ */
+const PICKABLE = ['welcome', 'home', 'checkin', 'context', 'history', 'counsellors', 'profile', 'review', 'status', 'sos', 'privacy', 'queue', 'request'];
+const pick = document.getElementById('pick');
+pick.innerHTML = '<option value="" disabled>Current state</option>' + PICKABLE.map(k => `<option value="${k}">${STAFF.includes(k) ? 'Aisha · ' : ''}${esc(k === 'request' ? 'Appointment request' : SCREENS[k] && titleOf(k))}</option>`).join('');
+function titleOf(k) { try { return SCREENS[k]().title; } catch (_) { return k; } }
+pick.addEventListener('change', e => {
+  let k = e.target.value;
+  if (k === 'request' || k === 'status') ensureScenario();
+  // Daniel's current request belongs to another counsellor: show Aisha's queue, which explains why it isn't listed,
+  // instead of silently ignoring the choice (and without overwriting the student's real booking).
+  if (k === 'request' && S.request.counsellor !== 'aisha') k = 'queue';
+  if (guard(k)) { S.sheet = null; open(k); }
+  paint();
+});
+
+function setTheme(v) { document.querySelectorAll('.phone').forEach(p => p.classList.toggle('night', v === 'night')); document.getElementById('disp').value = v; }
+document.getElementById('disp').addEventListener('change', e => setTheme(e.target.value));
+document.getElementById('w').addEventListener('change', e => document.querySelectorAll('.phone').forEach(p => p.style.width = e.target.value + 'px'));
+document.getElementById('tscale').addEventListener('change', e => document.querySelectorAll('.phone').forEach(p => p.style.setProperty('--scale', e.target.value)));
+
+function loadScenario() {
+  const keepPrefs = S.prefs;
+  S = freshState(); S.prefs = keepPrefs;
+  S.entry = { ...SCENARIO_ENTRY };
+  Object.assign(S, { slot: 'thu-1030', mode: 'campus', reason: 'Academic pressure', share: true, ack: true });
+  S.request = { counsellor: 'aisha', slot: 'thu-1030', mode: 'campus', reason: 'Academic pressure', shared: { ...SCENARIO_ENTRY, note: undefined }, status: 'pending', offer: null };
+}
+function ensureScenario() { if (!S.request) loadScenario(); }
+
+const CHANGES = [
+  ['Pick a time on the directory card', 'Booking from Home in 4 taps.', () => { open('counsellors', { replaceTo: 'home' }); }],
+  ['“Aisha sees / Stays private” split', 'Next to the opt-in box. Reason is chosen, not pre-filled.', () => { if (!S.entry) S.entry = { ...SCENARIO_ENTRY }; if (guard('review')) open('review', { replaceTo: 'home' }); }],
+  ['Solid red SOS, three routes', 'One tap. No hold, no countdown.', () => open('sos', { replaceTo: 'home' })],
+  ['Urgent · Today · All filters', 'Written labels; stress stays inside the request.', () => { ensureScenario(); S.filter = 'all'; open('queue', { replaceTo: null }); }],
+  ['Neutral dashboard cards', '“Check-in saved” and “Appointment update” until tapped.', () => { ensureScenario(); S.show = { entry: false, appt: false }; open('home', { replaceTo: null }); }]
+];
+document.getElementById('changes').innerHTML = CHANGES.map(([a, b], i) => `<li><button data-change="${i}"><b>${i + 1}</b><span>${esc(a)}<small>${esc(b)}</small></span></button></li>`).join('');
+
+function renderDesk() {
+  document.getElementById('recover').innerHTML =
+    `<button data-desk="fail" aria-pressed="${S.failNext}">Next send fails</button>` +
+    `<button data-desk="take" aria-pressed="${S.takeNext}">Next time is taken</button>` +
+    `<button data-desk="empty">Missing mood (validation)</button>` +
+    `<button data-desk="reset">Start fresh</button>`;
+}
+document.querySelector('.notes').addEventListener('click', e => {
+  const c = e.target.closest('[data-change]');
+  const d = e.target.closest('[data-desk]');
+  S.sheet = null;
+  if (c) { CHANGES[+c.dataset.change][2](); }
+  else if (d) {
+    const k = d.dataset.desk;
+    if (k === 'scenario') { loadScenario(); open('home', { replaceTo: null }); }
+    else if (k === 'aisha') { ensureScenario(); S.context = false; open('queue', { replaceTo: null }); }
+    else if (k === 'fail') S.failNext = !S.failNext;
+    else if (k === 'take') S.takeNext = !S.takeNext;
+    else if (k === 'empty') { S.draft = freshState().draft; open('checkin', { replaceTo: 'home' }); ACTIONS.continue(); }
+    else if (k === 'reset') { S = freshState(); open('home', { replaceTo: null }); }
+    renderDesk();
+  } else return;
+  paint();
+});
+
+/* Overview: every key screen in the persona scenario */
+document.getElementById('ov').addEventListener('click', () => {
+  const ov = document.getElementById('overview'), desk = document.getElementById('desk');
+  const showing = ov.classList.contains('hidden');
+  ov.classList.toggle('hidden', !showing); desk.classList.toggle('hidden', showing);
+  document.getElementById('ov').textContent = showing ? 'Back to prototype' : 'View design overview';
+  if (!showing) return;
+  const saved = S, savedNav = { ...nav };
+  const night = phone.classList.contains('night'), width = phone.style.width, scale = phone.style.getPropertyValue('--scale');
+  const shots = [
+    ['welcome', 'Welcome', s => { s.entry = null; s.request = null; }],
+    ['home', 'Dashboard · neutral cards', null],
+    ['checkin', 'Check-in · mood & energy', s => { s.draft = { ...SCENARIO_ENTRY, note: '' }; }],
+    ['context', 'Check-in · context', s => { s.draft = { ...SCENARIO_ENTRY }; }],
+    ['saved', 'Check-in saved', null],
+    ['counsellors', 'Directory · pick a time', null],
+    ['profile', 'Counsellor profile', null],
+    ['review', 'Review · sees / private', null],
+    ['status', 'Request status', null],
+    ['sos', 'Urgent support · 3 routes', null],
+    ['privacy', 'Privacy choices', null],
+    ['queue', 'Aisha · filtered queue', null],
+    ['request', 'Aisha · request detail', s => { s.context = true; }],
+    ['suggest', 'Aisha · suggest a time', s => { s.offer = 'fri-1030'; }],
+    ['status', 'Daniel · confirmed', s => { s.request.status = 'confirmed'; }]
+  ];
+  ov.innerHTML = shots.map(([key, label, tweak], i) => {
+    loadScenario(); if (tweak) tweak(S);
+    const html = frame(key);
+    return `<figure><figcaption>${String(i + 1).padStart(2, '0')} · ${esc(label)}</figcaption><div class="phone ${night ? 'night' : ''}" style="width:${width || '390px'};--scale:${scale || 1}">${html}</div></figure>`;
+  }).join('');
+  S = saved; Object.assign(nav, savedNav);
+});
+
+renderDesk();
+/* Participant mode: index.html?test (Daniel, from Welcome) or index.html?test=aisha (counsellor queue).
+   Hides the review desk; on phones the app fills the screen. */
+const testParam = new URLSearchParams(location.search).get('test');
+if (testParam !== null) {
+  document.body.classList.add('participant');
+  if (testParam === 'aisha') { loadScenario(); open('queue', { replaceTo: null }); }
+  else open('welcome', { replaceTo: null });
+} else {
+  open('home', { replaceTo: null });
+}
+paint();
+})();
+</script>
+</body>
+</html>
