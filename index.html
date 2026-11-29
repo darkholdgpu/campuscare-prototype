@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%23D7AC8C'/%3E%3Cellipse cx='32' cy='32' rx='30' ry='11' fill='none' stroke='%23243F46' stroke-width='2.5' transform='rotate(-24 32 32)'/%3E%3Ccircle cx='40' cy='33' r='4.5' fill='%23243F46'/%3E%3C/svg%3E">
 <title>CampusCare · Integrated prototype</title>
 <style>
 @font-face{font-family:'Manrope';src:url('fonts/Manrope.ttf') format('truetype');font-weight:200 800;font-display:swap}
@@ -58,6 +59,8 @@ svg{display:block;flex:none}
 
 /* ---------- Phone frame ---------- */
 .phone{position:relative;width:390px;height:844px;flex:none;display:flex;flex-direction:column;overflow:hidden;border-radius:30px;background:var(--canvas);color:var(--ink);border:1px solid var(--line);box-shadow:0 20px 65px #24383e10}
+/* The live phone fits the window height (set by fitPhone); overview copies keep the full 844px. */
+#phone{height:var(--phone-h,844px)}
 .phone.night{border-color:#405655;box-shadow:0 24px 70px #10202424}
 .statusbar{height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 24px 4px;font-size:12px;font-weight:600}
 .statusbar .sig{display:flex;gap:4px;align-items:center}
@@ -71,7 +74,7 @@ svg{display:block;flex:none}
 .wordmark{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:48px;justify-content:center;color:var(--ink)}
 .wordmark b{font-size:18px;font-weight:700;letter-spacing:-.8px}
 .wordmark span{font-size:12px;font-weight:600;color:var(--primary)}
-.sos-btn{flex:none;min-height:44px;min-width:68px;padding:10px 14px;border:0;border-radius:100px;background:var(--sos-bg);color:var(--sos-ink);font-size:calc(14px * var(--scale));font-weight:700;letter-spacing:.4px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 0 #00000014}
+.sos-btn{flex:none;min-height:48px;min-width:68px;padding:10px 14px;border:0;border-radius:100px;background:var(--sos-bg);color:var(--sos-ink);font-size:calc(14px * var(--scale));font-weight:700;letter-spacing:.4px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 0 #00000014}
 .viewport{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .viewport:focus{outline:none}
 .pad{padding:20px 24px 28px;display:flex;flex-direction:column;gap:24px}
@@ -99,7 +102,7 @@ svg{display:block;flex:none}
 /* ---------- Controls ---------- */
 .btn{width:100%;min-height:52px;padding:14px 16px;border:0;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:calc(15px * var(--scale));line-height:1.45;font-weight:600;background:var(--primary);color:var(--on-primary);text-align:center}
 .btn.ghost{background:transparent;color:var(--primary);border:1px solid var(--border)}
-.btn.plain{background:transparent;color:var(--primary);font-size:calc(13px * var(--scale));min-height:44px;padding:10px 4px}
+.btn.plain{background:transparent;color:var(--primary);font-size:calc(13px * var(--scale));min-height:48px;padding:10px 4px}
 .btn.danger{background:var(--urgent);color:var(--on-primary)}
 .btn:disabled{background:var(--disabled);color:var(--muted);border-color:transparent}
 .btn:active:not(:disabled){filter:brightness(.9)}
@@ -133,8 +136,9 @@ button.card{width:100%;border:1px solid var(--line);text-align:left;color:var(--
 .switch .track:after{content:'';width:22px;height:22px;border-radius:50%;background:var(--muted)}
 .switch[aria-checked=true] .track{background:var(--primary);border-color:var(--primary);justify-content:flex-end}
 .switch[aria-checked=true] .track:after{background:var(--canvas)}
-.textarea{width:100%;min-height:140px;padding:14px;border:1px solid var(--border);border-radius:12px;background:transparent;font-size:calc(15px * var(--scale));line-height:1.5;resize:vertical}
-.error{display:flex;gap:8px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--blush);color:var(--urgent);font-size:calc(14px * var(--scale));line-height:1.45;font-weight:600}
+.textarea{width:100%;min-height:140px;padding:14px;border:1px solid var(--border);border-radius:12px;background:transparent;font-size:calc(16px * var(--scale));line-height:1.5;resize:vertical}
+/* Validation notes stay calm: red is reserved for SOS and urgent support. */
+.error{display:flex;gap:8px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--sage);border-left:3px solid var(--primary);color:var(--ink);font-size:calc(14px * var(--scale));line-height:1.45;font-weight:600}
 
 /* ---------- Composites ---------- */
 .hello{display:flex;align-items:flex-start;gap:16px}
@@ -169,7 +173,7 @@ button.card{width:100%;border:1px solid var(--line);text-align:left;color:var(--
 .split>div{flex:1 1 140px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .split .sees{background:var(--sage)}
 .split .keeps{background:var(--surface)}
-.search{width:100%;min-height:52px;padding:14px;border:1px solid var(--border);border-radius:12px;background:transparent;font-size:calc(14px * var(--scale));line-height:1.45}
+.search{width:100%;min-height:52px;padding:14px;border:1px solid var(--border);border-radius:12px;background:transparent;font-size:calc(16px * var(--scale));line-height:1.45}
 .search::placeholder{color:var(--muted)}
 .split h4{margin:0;font-size:calc(13px * var(--scale));line-height:1.4;font-weight:700;display:flex;gap:6px;align-items:center}
 .split ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:calc(13px * var(--scale));line-height:1.4}
@@ -182,11 +186,12 @@ button.card{width:100%;border:1px solid var(--line);text-align:left;color:var(--
 .track-steps strong{display:block;color:var(--ink);font-weight:600}
 .req{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:16px;padding:18px;background:var(--surface);display:flex;flex-direction:column;gap:12px}
 .req.is-urgent{border-left-color:var(--urgent)}
-.req .open{border:0;background:none;padding:0;text-align:left;color:var(--primary);font-size:calc(13px * var(--scale));font-weight:600;min-height:32px}
+.req .open{border:0;background:none;padding:0;width:100%;display:flex;align-items:center;text-align:left;color:var(--primary);font-size:calc(13px * var(--scale));font-weight:600;min-height:48px}
 .quick{display:flex;gap:8px}
-.quick .btn{min-height:44px;padding:10px;font-size:calc(14px * var(--scale))}
-.tiles{display:flex;gap:12px}
-.tiles>div{flex:1;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.quick{flex-wrap:wrap}
+.quick .btn{flex:1 1 110px;width:auto;min-height:48px;padding:10px;font-size:calc(14px * var(--scale))}
+.tiles{display:flex;flex-wrap:wrap;gap:12px}
+.tiles>div{flex:1 1 130px;min-width:0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
 .tiles>div:first-child{background:var(--sage)}
 .tiles .big{font-family:'Instrument Serif',serif;font-size:calc(36px * var(--scale));line-height:1}
 .route{width:100%;display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:84px}
@@ -222,10 +227,11 @@ button.card{width:100%;border:1px solid var(--line);text-align:left;color:var(--
 /* ---------- Participant mode (?test): the app only, for SUS evaluation ---------- */
 body.participant .desk-head,body.participant .notes,body.participant .overview{display:none!important}
 body.participant .desk{min-height:100vh;padding:24px;align-items:center}
-@media(max-width:600px){
+/* Full screen on phones, portrait or landscape */
+@media(max-width:600px),(max-height:500px) and (pointer:coarse){
   body.participant{background:var(--canvas)}
   body.participant .desk{padding:0;min-height:0;display:block}
-  body.participant .phone{width:100%!important;max-width:none;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}
+  body.participant #phone{width:100%!important;max-width:none;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}
   body.participant .statusbar,body.participant .grabber{display:none}
   body.participant .topbar{padding-top:max(4px,env(safe-area-inset-top))}
   body.participant .dock{padding-bottom:max(12px,env(safe-area-inset-bottom))}
@@ -858,9 +864,11 @@ function useCounsellor(id) {
    ============================================================ */
 const phone = document.getElementById('phone');
 const STAFF = ['queue', 'request', 'suggest', 'staff-done', 'sos-followup', 'escalation'];
+const ROOTS = ['welcome', 'home', 'queue'];   // screens with no Back arrow
 
 function open(key, opts = {}) {
-  if (opts.replaceTo !== undefined) nav.trail = opts.replaceTo ? [opts.replaceTo] : [];
+  if (ROOTS.includes(key)) nav.trail = [];      // reaching a root screen starts a fresh trail
+  else if (opts.replaceTo !== undefined) nav.trail = opts.replaceTo ? [opts.replaceTo] : [];
   else if (key !== nav.at) nav.trail.push(nav.at);
   nav.at = key;
   nav.fresh = true;
@@ -869,8 +877,11 @@ function goBack() {
   const s = SCREENS[nav.at]();
   const b = s.back;
   if (b && b !== 'BACK' && ACTIONS[b]) { ACTIONS[b](); return; }
-  if (b && b !== 'BACK' && SCREENS[b]) { nav.at = b; nav.trail = nav.trail.filter(k => k !== b); nav.fresh = true; return; }
-  nav.at = nav.trail.pop() || (STAFF.includes(nav.at) ? 'queue' : 'home'); nav.fresh = true;
+  let to;
+  if (b && b !== 'BACK' && SCREENS[b]) { to = b; nav.trail = nav.trail.filter(k => k !== b); }
+  else to = nav.trail.pop() || (STAFF.includes(nav.at) ? 'queue' : 'home');
+  if (ROOTS.includes(to)) nav.trail = [];      // nothing sits behind a root screen
+  nav.at = to; nav.fresh = true;
 }
 
 function frame(key) {
@@ -908,14 +919,42 @@ function paint() {
   if (S.toast) { clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; paint(); }, 2600); }
 }
 
+/* ---------- Browser Back / swipe-back ----------
+   Each step deeper into the app adds one history entry. Steps come from taps, so the browser never skips them.
+   Back then closes an open sheet or goes one step back inside the prototype instead of leaving the page.
+   On a root screen the extra entries are trimmed, so Back from Welcome, Home or Aisha's queue leaves as usual. */
+let hIndex = 0, ignorePops = 0;
+const atRoot = () => !S.sheet && nav.trail.length === 0 && ROOTS.includes(nav.at);
+const snapshotNav = () => ({ at: nav.at, sheet: !!S.sheet });
+function trimHistory() { if (hIndex > 0) { ignorePops++; history.go(-hIndex); hIndex = 0; } }
+function syncHistory(before) {
+  if (atRoot()) { trimHistory(); return; }
+  const deeper = nav.at !== before.at || (S.sheet && !before.sheet);
+  // Also re-arm after a Back was used up by the app (e.g. Back opened "Keep your check-in?", then "Keep editing").
+  if (deeper || hIndex === 0) history.pushState({ cc: ++hIndex }, '');
+}
+window.addEventListener('popstate', e => {
+  const idx = (e.state && e.state.cc) || 0;
+  if (ignorePops) { ignorePops--; hIndex = idx; return; }
+  const forward = idx > hIndex;
+  hIndex = idx;
+  if (forward) return;                       // the prototype keeps no forward stack
+  if (S.sheet) S.sheet = null;
+  else { S.error = ''; goBack(); }
+  paint();
+  if (atRoot()) trimHistory();
+});
+
 phone.addEventListener('click', e => {
   const el = e.target.closest('[data-go],[data-do]');
   if (!el || el.disabled) return;
   if (el.classList.contains('scrim') && e.target.closest('[data-stop]')) return;
-  if (el.dataset.go) { if (!guard(el.dataset.go)) return; S.error = ''; open(el.dataset.go); }
-  else if (el.dataset.do === 'theme') { setTheme(phone.classList.contains('night') ? 'paper' : 'night'); return; }
+  if (el.dataset.do === 'theme') { setTheme(phone.classList.contains('night') ? 'paper' : 'night'); return; }
+  const before = snapshotNav();
+  if (el.dataset.go) { if (guard(el.dataset.go)) { S.error = ''; open(el.dataset.go); } }
   else ACTIONS[el.dataset.do](el.dataset.arg);
   paint();
+  syncHistory(before);
 });
 phone.addEventListener('input', e => {
   const m = e.target.dataset.model;
@@ -942,6 +981,7 @@ const pick = document.getElementById('pick');
 pick.innerHTML = '<option value="" disabled>Current state</option>' + PICKABLE.map(k => `<option value="${k}">${STAFF.includes(k) ? 'Aisha · ' : ''}${esc(k === 'request' ? 'Appointment request' : SCREENS[k] && titleOf(k))}</option>`).join('');
 function titleOf(k) { try { return SCREENS[k]().title; } catch (_) { return k; } }
 pick.addEventListener('change', e => {
+  const before = snapshotNav();
   let k = e.target.value;
   if (k === 'request' || k === 'status') ensureScenario();
   // Daniel's current request belongs to another counsellor: show Aisha's queue, which explains why it isn't listed,
@@ -949,6 +989,7 @@ pick.addEventListener('change', e => {
   if (k === 'request' && S.request.counsellor !== 'aisha') k = 'queue';
   if (guard(k)) { S.sheet = null; open(k); }
   paint();
+  syncHistory(before);
 });
 
 function setTheme(v) { document.querySelectorAll('.phone').forEach(p => p.classList.toggle('night', v === 'night')); document.getElementById('disp').value = v; }
@@ -984,9 +1025,11 @@ function renderDesk() {
 document.querySelector('.notes').addEventListener('click', e => {
   const c = e.target.closest('[data-change]');
   const d = e.target.closest('[data-desk]');
+  if (!c && !d) return;
+  const before = snapshotNav();
   S.sheet = null;
   if (c) { CHANGES[+c.dataset.change][2](); }
-  else if (d) {
+  else {
     const k = d.dataset.desk;
     if (k === 'scenario') { loadScenario(); open('home', { replaceTo: null }); }
     else if (k === 'aisha') { ensureScenario(); S.context = false; open('queue', { replaceTo: null }); }
@@ -995,8 +1038,9 @@ document.querySelector('.notes').addEventListener('click', e => {
     else if (k === 'empty') { S.draft = freshState().draft; open('checkin', { replaceTo: 'home' }); ACTIONS.continue(); }
     else if (k === 'reset') { S = freshState(); open('home', { replaceTo: null }); }
     renderDesk();
-  } else return;
+  }
   paint();
+  syncHistory(before);
 });
 
 /* Overview: every key screen in the persona scenario */
@@ -1005,7 +1049,7 @@ document.getElementById('ov').addEventListener('click', () => {
   const showing = ov.classList.contains('hidden');
   ov.classList.toggle('hidden', !showing); desk.classList.toggle('hidden', showing);
   document.getElementById('ov').textContent = showing ? 'Back to prototype' : 'View design overview';
-  if (!showing) return;
+  if (!showing) { fitPhone(); return; }
   const saved = S, savedNav = { ...nav };
   const night = phone.classList.contains('night'), width = phone.style.width, scale = phone.style.getPropertyValue('--scale');
   const shots = [
@@ -1033,6 +1077,17 @@ document.getElementById('ov').addEventListener('click', () => {
   S = saved; Object.assign(nav, savedNav);
 });
 
+/* Fit the live phone to the window, so the bottom buttons stay visible on short laptop screens
+   (e.g. 1366×768). Between 480px and the full 844px; full-screen phones are handled in CSS. */
+function fitPhone() {
+  const desk = document.getElementById('desk');
+  const cs = getComputedStyle(desk);
+  const top = desk.getBoundingClientRect().top + window.scrollY;
+  const avail = window.innerHeight - top - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  phone.style.setProperty('--phone-h', Math.round(Math.max(480, Math.min(844, avail))) + 'px');
+}
+window.addEventListener('resize', fitPhone);
+
 renderDesk();
 /* Participant mode: index.html?test (Daniel, from Welcome) or index.html?test=aisha (counsellor queue).
    Hides the review desk; on phones the app fills the screen. */
@@ -1045,6 +1100,11 @@ if (testParam !== null) {
   open('home', { replaceTo: null });
 }
 paint();
+fitPhone();
+/* The app always starts on a root screen. A reload keeps the tab's older entries, so step back to the base one. */
+hIndex = (history.state && history.state.cc) || 0;
+if (!history.state || history.state.cc === undefined) history.replaceState({ cc: 0 }, '');
+trimHistory();
 })();
 </script>
 </body>
